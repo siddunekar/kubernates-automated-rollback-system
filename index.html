@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelBooking - Book Your Trip</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Main Card */
+        .booking-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .input-group input, .input-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Fare Display */
+        .fare-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .fare-display h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .fare-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .book-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .book-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .bookings-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .bookings-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .booking-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .booking-item p {
+            margin: 5px 0;
+        }
+
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .error-msg {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .empty-msg {
+            color: #666;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> TravelBooking</h1>
+            <div class="version-badge" id="versionBadge">Version: v1 (Stable)</div>
+        </div>
+
+        <div class="booking-card">
+            <div id="successMsg" class="success-msg"></div>
+            <div id="errorMsg" class="error-msg"></div>
+
+            <form id="bookingForm">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>From </label>
+                        <select id="fromLocation" required>
+                            <option value="">Select departure</option>
+                            <option value="New York">New York (JFK)</option>
+                            <option value="London">London (LHR)</option>
+                            <option value="Dubai">Dubai (DXB)</option>
+                            <option value="Singapore">Singapore (SIN)</option>
+                            <option value="Tokyo">Tokyo (HND)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>To </label>
+                        <select id="toLocation" required>
+                            <option value="">Select destination</option>
+                            <option value="Paris">Paris (CDG)</option>
+                            <option value="Rome">Rome (FCO)</option>
+                            <option value="Bangkok">Bangkok (BKK)</option>
+                            <option value="Sydney">Sydney (SYD)</option>
+                            <option value="Cape Town">Cape Town (CPT)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Passenger Name </label>
+                        <input type="text" id="passengerName" placeholder="Full name" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Departure Date </label>
+                        <input type="date" id="departureDate" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Return Date </label>
+                        <input type="date" id="returnDate">
+                    </div>
+                </div>
+
+                <div class="fare-display">
+                    <h3> Estimated Fare</h3>
+                    <div class="fare-amount" id="fareAmount">$0</div>
+                    <small>Based on distance + season</small>
+                </div>
+
+                <button type="submit" class="book-btn">✈️ Book Now</button>
+            </form>
+        </div>
+
+        <div class="bookings-section">
+            <h2>📋 My Bookings</h2>
+            <div id="bookingsList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Fare calculation based on route pairs
+        const fareMap = {
+            "New York-Paris": 899,
+            "New York-Rome": 849,
+            "New York-Bangkok": 1299,
+            "New York-Sydney": 1599,
+            "New York-Cape Town": 1199,
+            "London-Paris": 149,
+            "London-Rome": 199,
+            "London-Bangkok": 899,
+            "London-Sydney": 1399,
+            "London-Cape Town": 899,
+            "Dubai-Paris": 599,
+            "Dubai-Rome": 549,
+            "Dubai-Bangkok": 449,
+            "Dubai-Sydney": 1099,
+            "Dubai-Cape Town": 699,
+            "Singapore-Paris": 899,
+            "Singapore-Rome": 849,
+            "Singapore-Bangkok": 149,
+            "Singapore-Sydney": 499,
+            "Singapore-Cape Town": 849,
+            "Tokyo-Paris": 1099,
+            "Tokyo-Rome": 1049,
+            "Tokyo-Bangkok": 399,
+            "Tokyo-Sydney": 699,
+            "Tokyo-Cape Town": 1199
+        };
+
+        function calculateFare() {
+            const from = document.getElementById('fromLocation').value;
+            const to = document.getElementById('toLocation').value;
+            
+            if (!from || !to) {
+                document.getElementById('fareAmount').innerText = '$0';
+                return;
+            }
+
+            const route1 = `${from}-${to}`;
+            const route2 = `${to}-${from}`;
+            let baseFare = fareMap[route1] || fareMap[route2] || 499;
+            
+            // Random variation ±10% for realism
+            const variation = Math.floor(Math.random() * 20) - 10;
+            let finalFare = baseFare + (baseFare * variation / 100);
+            finalFare = Math.round(finalFare);
+            
+            document.getElementById('fareAmount').innerHTML = `$${finalFare}`;
+            return finalFare;
+        }
+
+        // Update fare when locations change
+        document.getElementById('fromLocation').addEventListener('change', calculateFare);
+        document.getElementById('toLocation').addEventListener('change', calculateFare);
+
+        // Set minimum date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('departureDate').min = today;
+
+        // Load bookings from backend
+        async function loadBookings() {
+            try {
+                const response = await fetch('/bookings');
+                const data = await response.json();
+                
+                const bookingsList = document.getElementById('bookingsList');
+                
+                if (!data.bookings || data.bookings.length === 0) {
+                    bookingsList.innerHTML = '<div class="empty-msg">No bookings yet. Book your first trip.</div>';
+                    return;
+                }
+                
+                bookingsList.innerHTML = data.bookings.map(booking => `
+                    <div class="booking-item">
+                        <p><strong> Booking #${booking.id}</strong></p>
+                        <p> ${booking.destination} |  ${booking.passenger}</p>
+                        <p> ${booking.time ? new Date(booking.time).toLocaleString() : 'Just now'}</p>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.log('Backend not connected yet');
+            }
+        }
+
+        // Handle booking form submit
+        document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const from = document.getElementById('fromLocation').value;
+            const to = document.getElementById('toLocation').value;
+            const passengerName = document.getElementById('passengerName').value;
+            const departureDate = document.getElementById('departureDate').value;
+            const returnDate = document.getElementById('returnDate').value;
+            
+            if (!from || !to || !passengerName || !departureDate) {
+                showError('Please fill all required fields');
+                return;
+            }
+            
+            const destination = `${from} → ${to}`;
+            const fare = calculateFare();
+            
+            try {
+                const response = await fetch('/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        destination: destination,
+                        passenger_name: passengerName,
+                        from: from,
+                        to: to,
+                        departure_date: departureDate,
+                        return_date: returnDate,
+                        fare: fare
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess(` Booking confirmed! Booking ID: ${result.booking_id}`);
+                    document.getElementById('bookingForm').reset();
+                    document.getElementById('fareAmount').innerHTML = '$0';
+                    loadBookings();
+                } else {
+                    showError('Booking failed. Please try again.');
+                }
+            } catch (error) {
+                showError('Unable to connect to booking server');
+            }
+        });
+        
+        function showSuccess(msg) {
+            const el = document.getElementById('successMsg');
+            el.innerText = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3000);
+        }
+        
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.innerText = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3000);
+        }
+        
+        // Get version from backend
+        async function getVersion() {
+            try {
+                const response = await fetch('/version');
+                const data = await response.json();
+                document.getElementById('versionBadge').innerText = `Version: ${data.version} (${data.release})`;
+            } catch (error) {
+                console.log('Backend version check failed');
+            }
+        }
+        
+        // Initial load
+        loadBookings();
+        getVersion();
+        
+        // Auto-refresh bookings every 5 seconds
+        setInterval(loadBookings, 5000);
+    </script>
+</body>
+</html>
